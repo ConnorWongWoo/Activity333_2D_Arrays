@@ -1,0 +1,176 @@
+/** 
+ * Activity 3.3.2
+ *
+ * A game board of NxM board of tiles.
+ * 
+ */
+public class Board
+{  
+  private static String[] tileValues = {"lion", "lion",
+                                        "penguin", "penguin",
+                                        "dolphin", "dolphin",
+                                        "fox", "fox",
+                                        "monkey", "monkey",
+                                        "turtle", "turtle"}; 
+  private Tile[][] gameboard = new Tile[3][4];
+
+  /**  
+   * Constructor for the game. Creates the 2D gameboard
+   * by populating it with card values
+   * 
+   */
+  public Board()
+  {
+    int tileCount = 0;
+    for (int i = 0; i < gameboard.length; i++) {
+        for (int j = 0; j < gameboard[i].length; j++) {
+            gameboard[i][j] = new Tile(tileValues[tileCount]);
+            tileCount++;
+        }
+    }
+
+    // Confirm board populated (used for testing only)
+    // for (int i = 0; i < gameboard.length; i++) {
+    //   for (int j = 0; j < gameboard[i].length; j++) {
+    //     System.out.println("Tile at (" + i + "," + j + "): " + gameboard[i][j].getValue()); // used for testing only
+    //   }
+    // }
+
+  }
+
+ /** 
+   * Returns a string representation of the board, getting the state of
+   * each tile. If the tile is showing, displays its value, 
+   * otherwise displays it as hidden.
+   * 
+   * Precondition: gameboard is populated with tiles
+   * 
+   * @return a string represetation of the board
+   */
+  public String toString()
+  {
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i < gameboard.length; i++) {
+      for (int j = 0; j < gameboard[i].length; j++) {
+        Tile t = gameboard[i][j];
+        String display = t.isShowingValue() ? t.getValue() : t.getHidden();
+        sb.append(String.format("%s ", display));
+      }
+      sb.append(System.lineSeparator());
+    }
+    return sb.toString();
+  }
+
+  /** 
+   * Determines if the board is full of tiles that have all been matched,
+   * indicating the game is over.
+   * 
+   * Precondition: gameboard is populated with tiles
+   * 
+   * @return true if all tiles have been matched, false otherwse
+   */
+  public boolean allTilesMatch()
+  {
+
+    /* your code  here */
+    for (Tile[] row: gameboard) {
+        for (Tile tile: row) {
+            if (!tile.matched()) return false;
+        }
+    }
+    
+    return true;
+  }
+
+  /** 
+   * Sets the tile to show its value (like a playing card face up)
+   * 
+   * Preconditions:
+   *   gameboard is populated with tiles,
+   *   row values must be in the range of 0 to gameboard.length,
+   *   column values must be in the range of 0 to gameboard[0].length
+   * 
+   * @param row the row value of Tile
+   * @param column the column value of Tile
+   */
+  public void showValue (int row, int column)
+  {
+    if (row < 0 || row >= gameboard.length || column < 0 || column >= gameboard[0].length) {
+      System.out.println("That is out of bounds! Please pick again.");
+      return; // out of bounds, do nothing
+
+    }
+    Tile t = gameboard[row][column];
+    if (t == null) return; // defensive
+    if (!t.matched()) {
+      t.show();
+    }
+  }  
+
+  /** 
+   * Checks if the Tiles in the two locations match.
+   * 
+   * If Tiles match, show Tiles in matched state and return a "matched" message
+   * If Tiles do not match, re-hide Tiles (turn face down).
+   * 
+   * Preconditions:
+   *   gameboard is populated with Tiles,
+   *   row values must be in the range of 0 to gameboard.length,
+   *   column values must be in the range of 0 to gameboard[0].length
+   * 
+   * @param row1 the row value of Tile 1
+   * @param col1 the column value of Tile 1
+   * @param row2 the row value of Tile 2
+   * @param col2 the column vlue of Tile 2
+   * @return a message indicating whether or not a match occured
+   */
+  public String checkForMatch(int row1, int col1, int row2, int col2)
+  {
+    String msg = "";
+
+    if (row1 < 0 || row1 >= gameboard.length || col1 < 0 || col1 >= gameboard[0].length
+        || row2 < 0 || row2 >= gameboard.length || col2 < 0 || col2 >= gameboard[0].length) {
+      return "Invalid tile location.";
+    }
+
+    Tile t1 = gameboard[row1][col1];
+    Tile t2 = gameboard[row2][col2];
+    if (t1 == null || t2 == null) return "Invalid tile.";
+
+    // If values match, mark both as found
+    if (t1.equals(t2)) {
+      t1.foundMatch();
+      t2.foundMatch();
+      msg = "It's a match!";
+    } else {
+      // not a match: hide both tiles
+      t1.hide();
+      t2.hide();
+      msg = "Not a match.";
+    }
+
+    return msg;
+  }
+
+  /** 
+   * Checks the provided values fall within the range of the gameboard's dimension
+   * and that the tile has not been previously matched
+   * 
+   * @param rpw the row value of Tile
+   * @param col the column value of Tile
+   * @return true if row and col fall on the board and the row,col tile is unmatched, false otherwise
+   */
+  public boolean validateSelection(int row, int col)
+  {
+
+    if (row < 0 || row >= gameboard.length || col < 0 || col >= gameboard[0].length) {
+      return false;
+    }
+    Tile t = gameboard[row][col];
+    if (t == null) return false;
+    return !t.matched();
+
+  }
+
+}
+
